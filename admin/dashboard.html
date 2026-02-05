@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>GlowCraft Admin Dashboard</title>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <style>
+      /* Admin Dashboard Specific Styles */
+      .admin-container {
+        display: flex;
+        min-height: 100vh;
+        background-color: var(--primary-cream);
+      }
+
+      .admin-sidebar {
+        width: 250px;
+        background-color: var(--text-dark);
+        color: white;
+        padding: var(--spacing-lg);
+        position: fixed;
+        height: 100vh;
+        overflow-y: auto;
+      }
+
+      .admin-main {
+        margin-left: 250px;
+        flex: 1;
+        padding: var(--spacing-lg);
+      }
+
+      .admin-header {
+        background-color: white;
+        padding: var(--spacing-lg);
+        border-radius: 8px;
+        margin-bottom: var(--spacing-lg);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .admin-nav-item {
+        color: white;
+        padding: var(--spacing-md);
+        border-radius: 8px;
+        margin-bottom: var(--spacing-sm);
+        cursor: pointer;
+        transition: background-color var(--transition-smooth);
+      }
+
+      .admin-nav-item:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .admin-nav-item.active {
+        background-color: var(--accent-rose);
+      }
+
+      .admin-section {
+        display: none;
+      }
+
+      .admin-section.active {
+        display: block;
+      }
+
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+      }
+
+      .admin-table th {
+        background-color: var(--accent-rose);
+        color: white;
+        padding: var(--spacing-md);
+        text-align: left;
+        font-weight: 600;
+      }
+
+      .admin-table td {
+        padding: var(--spacing-md);
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .admin-table tbody tr:hover {
+        background-color: var(--primary-cream);
+      }
+
+      .admin-button {
+        background-color: var(--accent-rose);
+        color: white;
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all var(--transition-smooth);
+      }
+
+      .admin-button:hover {
+        background-color: var(--accent-gold);
+        transform: translateY(-2px);
+      }
+
+      .admin-button.danger {
+        background-color: #dc3545;
+      }
+
+      .admin-button.danger:hover {
+        background-color: #c82333;
+      }
+
+      .login-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, var(--primary-lavender), var(--primary-blush));
+      }
+
+      .login-box {
+        background-color: white;
+        padding: var(--spacing-xxl);
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        max-width: 400px;
+        width: 100%;
+      }
+
+      .login-box h1 {
+        text-align: center;
+        margin-bottom: var(--spacing-lg);
+        color: var(--accent-rose);
+      }
+
+      @media (max-width: 768px) {
+        .admin-sidebar {
+          width: 100%;
+          height: auto;
+          position: static;
+          display: flex;
+          flex-wrap: wrap;
+        }
+
+        .admin-main {
+          margin-left: 0;
+        }
+
+        .admin-nav-item {
+          display: inline-block;
+          margin-right: var(--spacing-md);
+        }
+      }
+    </style>
+  </head>
+  <body id="admin-body">
+    <!-- Login Form (Initially Shown) -->
+    <div id="login-section" class="login-container">
+      <div class="login-box">
+        <h1>✨ GlowCraft Admin</h1>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="admin-email">Email</label>
+            <input type="email" id="admin-email" name="email" required />
+          </div>
+          <div class="form-group">
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" name="password" required />
+          </div>
+          <button type="submit" class="form-submit" style="width: 100%;">Login</button>
+          <div id="login-message" style="margin-top: 1rem; text-align: center; display: none;"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard (Hidden Initially) -->
+    <div id="admin-section" style="display: none;">
+      <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+          <div style="font-size: 20px; font-weight: 700; margin-bottom: var(--spacing-lg);">
+            ✨ GlowCraft Admin
+          </div>
+          <div
+            class="admin-nav-item active"
+            onclick="switchSection('dashboard')"
+          >
+            📊 Dashboard
+          </div>
+          <div class="admin-nav-item" onclick="switchSection('appointments')">
+            📅 Appointments
+          </div>
+          <div class="admin-nav-item" onclick="switchSection('services')">
+            💅 Services
+          </div>
+          <div style="margin-top: auto; padding-top: var(--spacing-lg); border-top: 1px solid rgba(255, 255, 255, 0.2);">
+            <button onclick="logout()" class="admin-button" style="width: 100%; margin-top: var(--spacing-md);">
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+          <!-- Dashboard Section -->
+          <div id="dashboard" class="admin-section active">
+            <div class="admin-header">
+              <div>
+                <h1 style="margin: 0; color: var(--text-dark);">Dashboard</h1>
+                <p style="color: var(--text-light); margin: 0;">Welcome to GlowCraft Admin</p>
+              </div>
+              <div style="text-align: right;" id="user-info">
+                <!-- User info will be displayed here -->
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg);">
+              <div class="service-card">
+                <div class="service-icon">📅</div>
+                <div class="service-name">Total Appointments</div>
+                <div style="font-size: 32px; font-weight: 700; color: var(--accent-rose); margin: var(--spacing-md) 0;">
+                  <span id="total-appointments">0</span>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="service-icon">💅</div>
+                <div class="service-name">Active Services</div>
+                <div style="font-size: 32px; font-weight: 700; color: var(--accent-rose); margin: var(--spacing-md) 0;">
+                  <span id="total-services">0</span>
+                </div>
+              </div>
+              <div class="service-card">
+                <div class="service-icon">💰</div>
+                <div class="service-name">Revenue (Month)</div>
+                <div style="font-size: 32px; font-weight: 700; color: var(--accent-rose); margin: var(--spacing-md) 0;">
+                  $<span id="monthly-revenue">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Appointments Section -->
+          <div id="appointments" class="admin-section">
+            <div class="admin-header">
+              <h1 style="margin: 0; color: var(--text-dark);">Appointments</h1>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Client Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Service</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="appointments-tbody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem;">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Services Section -->
+          <div id="services" class="admin-section">
+            <div class="admin-header">
+              <h1 style="margin: 0; color: var(--text-dark);">Services</h1>
+              <button class="admin-button" onclick="showAddServiceForm()">+ Add Service</button>
+            </div>
+
+            <!-- Add Service Form -->
+            <div id="add-service-form" style="display: none; background-color: white; padding: var(--spacing-lg); border-radius: 8px; margin-bottom: var(--spacing-lg); box-shadow: var(--shadow-md);">
+              <h3 style="color: var(--text-dark); margin-bottom: var(--spacing-lg);">Add New Service</h3>
+              <form id="service-form">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                  <div class="form-group">
+                    <label>Service Name</label>
+                    <input type="text" name="name" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" name="price" step="0.01" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Duration (minutes)</label>
+                    <input type="number" name="duration" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Icon (emoji)</label>
+                    <input type="text" name="icon" placeholder="✨" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <textarea name="description" rows="3" required></textarea>
+                </div>
+                <div style="display: flex; gap: var(--spacing-md);">
+                  <button type="submit" class="admin-button">Add Service</button>
+                  <button type="button" class="admin-button" style="background-color: #6d6d6d;" onclick="hideAddServiceForm()">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Services Table -->
+            <div style="overflow-x: auto;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Service Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="services-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem;">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supabase Client Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+    <!-- Admin Dashboard Script -->
+    <script>
+      const supabaseUrl = 'YOUR_SUPABASE_URL';
+      const supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
+      let supabase = null;
+      let currentUser = null;
+      let authToken = null;
+
+      // Initialize Supabase
+      function initSupabase() {
+        supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+      }
+
+      // Login
+      async function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('admin-email').value;
+        const password = document.getElementById('admin-password').value;
+        const messageDiv = document.getElementById('login-message');
+
+        messageDiv.style.display = 'block';
+        messageDiv.style.color = '#6d6d6d';
+        messageDiv.textContent = 'Logging in...';
+
+        try {
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
+          if (error) throw error;
+
+          currentUser = data.user;
+          authToken = data.session.access_token;
+
+          // Store session
+          localStorage.setItem('adminToken', authToken);
+          localStorage.setItem('adminUser', JSON.stringify(currentUser));
+
+          // Show dashboard
+          document.getElementById('login-section').style.display = 'none';
+          document.getElementById('admin-section').style.display = 'block';
+          document.getElementById('user-info').innerHTML = `<p style="margin: 0;">${currentUser.email}</p>`;
+
+          // Load data
+          await loadDashboard();
+          await loadAppointments();
+          await loadServices();
+        } catch (error) {
+          console.error('Login error:', error);
+          messageDiv.style.color = '#dc3545';
+          messageDiv.textContent = `❌ ${error.message}`;
+        }
+      }
+
+      // Logout
+      function logout() {
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('adminUser');
+        supabase.auth.signOut();
+        location.reload();
+      }
+
+      // Switch sections
+      function switchSection(sectionName) {
+        document.querySelectorAll('.admin-section').forEach((section) => {
+          section.classList.remove('active');
+        });
+        document.querySelectorAll('.admin-nav-item').forEach((item) => {
+          item.classList.remove('active');
+        });
+
+        document.getElementById(sectionName).classList.add('active');
+        event.target.classList.add('active');
+      }
+
+      // Load dashboard
+      async function loadDashboard() {
+        try {
+          // This would fetch stats from your backend
+          // For now, we'll display sample data
+          document.getElementById('total-appointments').textContent = '0';
+          document.getElementById('total-services').textContent = '0';
+          document.getElementById('monthly-revenue').textContent = '0';
+        } catch (error) {
+          console.error('Error loading dashboard:', error);
+        }
+      }
+
+      // Load appointments
+      async function loadAppointments() {
+        try {
+          const response = await fetch('/.netlify/functions/adminAppointments', {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const appointments = await response.json();
+          const tbody = document.getElementById('appointments-tbody');
+          tbody.innerHTML = '';
+
+          if (appointments.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No appointments yet</td></tr>';
+            return;
+          }
+
+          appointments.forEach((apt) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>${apt.name}</td>
+              <td>${apt.email}</td>
+              <td>${apt.phone}</td>
+              <td>${apt.services?.name || 'N/A'}</td>
+              <td>${apt.appointment_date} ${apt.appointment_time}</td>
+              <td><span style="color: #28a745; font-weight: 600;">${apt.status}</span></td>
+              <td>
+                <button class="admin-button" style="background-color: #6d6d6d; padding: 5px 10px; font-size: 12px;">View</button>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        } catch (error) {
+          console.error('Error loading appointments:', error);
+        }
+      }
+
+      // Load services
+      async function loadServices() {
+        try {
+          const response = await fetch('/.netlify/functions/adminServices', {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const services = await response.json();
+          const tbody = document.getElementById('services-tbody');
+          tbody.innerHTML = '';
+
+          if (services.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No services yet</td></tr>';
+            return;
+          }
+
+          services.forEach((service) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>${service.name}</td>
+              <td>${service.category}</td>
+              <td>$${service.price}</td>
+              <td>${service.duration} min</td>
+              <td><span style="color: #28a745; font-weight: 600;">${service.is_active ? 'Active' : 'Inactive'}</span></td>
+              <td>
+                <button class="admin-button" style="background-color: #6d6d6d; padding: 5px 10px; font-size: 12px; margin-right: 5px;">Edit</button>
+                <button class="admin-button danger" style="padding: 5px 10px; font-size: 12px;">Delete</button>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        } catch (error) {
+          console.error('Error loading services:', error);
+        }
+      }
+
+      // Show/Hide add service form
+      function showAddServiceForm() {
+        document.getElementById('add-service-form').style.display = 'block';
+      }
+
+      function hideAddServiceForm() {
+        document.getElementById('add-service-form').style.display = 'none';
+        document.getElementById('service-form').reset();
+      }
+
+      // Handle service form submission
+      document.addEventListener('DOMContentLoaded', () => {
+        initSupabase();
+
+        // Check if already logged in
+        const storedToken = localStorage.getItem('adminToken');
+        if (storedToken) {
+          authToken = storedToken;
+          currentUser = JSON.parse(localStorage.getItem('adminUser'));
+          document.getElementById('login-section').style.display = 'none';
+          document.getElementById('admin-section').style.display = 'block';
+          document.getElementById('user-info').innerHTML = `<p style="margin: 0;">${currentUser.email}</p>`;
+          loadDashboard();
+          loadAppointments();
+          loadServices();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', handleLogin);
+
+        document.getElementById('service-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const formData = new FormData(e.target);
+          const data = Object.fromEntries(formData);
+
+          try {
+            const response = await fetch('/.netlify/functions/adminServices', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${authToken}`,
+              },
+              body: JSON.stringify(data),
+            });
+
+            if (response.ok) {
+              hideAddServiceForm();
+              loadServices();
+              alert('Service added successfully!');
+            } else {
+              alert('Failed to add service');
+            }
+          } catch (error) {
+            console.error('Error:', error);
+            alert('Error adding service');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

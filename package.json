@@ -1,0 +1,17 @@
+{
+  "name": "glowcraft",
+  "version": "1.0.0",
+  "description": "Beauty Salon & Spa Booking Platform",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'GlowCraft is a static site'",
+    "deploy": "netlify deploy --prod"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.38.4"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.24.0"
+  }
+}

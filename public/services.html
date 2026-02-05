@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GlowCraft Services - Hair, Skin, Spa, and Bridal treatments. Book your perfect service today." />
+    <title>Our Services - GlowCraft Beauty Salon</title>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <header>
+      <nav>
+        <div class="logo">✨ GlowCraft</div>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/services.html">Services</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+          <li><a href="/booking.html" class="nav-cta">Book Now</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" style="min-height: 50vh;">
+      <div class="hero-content">
+        <h1>Our Services</h1>
+        <p>Discover our full range of premium beauty and wellness treatments</p>
+      </div>
+    </section>
+
+    <!-- Services by Category -->
+    <section class="services">
+      <div id="services-container">
+        <div style="text-align: center; color: #6d6d6d; padding: 2rem;">
+          Loading services...
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a href="/">Home</a>
+          <a href="/services.html">Services</a>
+          <a href="/about.html">About</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/booking.html">Book Now</a>
+        </div>
+        <p class="footer-text">© 2024 GlowCraft. All rights reserved. | Premium Beauty & Wellness</p>
+      </div>
+    </footer>
+
+    <!-- Supabase Client Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+    <!-- Services Page Script -->
+    <script>
+      async function loadAllServices() {
+        try {
+          const response = await fetch('/.netlify/functions/getServices');
+          const services = await response.json();
+
+          // Group services by category
+          const categories = {};
+          services.forEach((service) => {
+            const category = service.category || 'Other';
+            if (!categories[category]) {
+              categories[category] = [];
+            }
+            categories[category].push(service);
+          });
+
+          // Render services by category
+          const container = document.getElementById('services-container');
+          container.innerHTML = '';
+
+          Object.entries(categories).forEach(([category, serviceList]) => {
+            const section = document.createElement('div');
+            section.style.marginBottom = '3rem';
+            section.innerHTML = `<h3 style="font-size: 24px; font-weight: 600; margin-bottom: 1.5rem; color: #d4a5a5;">${category}</h3>`;
+
+            const grid = document.createElement('div');
+            grid.className = 'services-grid';
+
+            serviceList.forEach((service, index) => {
+              const card = document.createElement('div');
+              card.className = 'service-card';
+              card.style.animationDelay = `${index * 0.1}s`;
+              card.innerHTML = `
+                <div class="service-icon">${service.icon || '✨'}</div>
+                <div class="service-name">${service.name}</div>
+                <div class="service-description">${service.description}</div>
+                <div class="service-price">$${service.price}</div>
+                <div class="service-duration">${service.duration} minutes</div>
+                <a href="/booking.html?service=${service.id}" style="
+                  display: inline-block;
+                  color: #d4a5a5;
+                  font-weight: 600;
+                  margin-top: 1rem;
+                  transition: color 0.3s;
+                ">Book This Service →</a>
+              `;
+              grid.appendChild(card);
+            });
+
+            section.appendChild(grid);
+            container.appendChild(section);
+          });
+        } catch (error) {
+          console.error('Error loading services:', error);
+          document.getElementById('services-container').innerHTML =
+            '<p style="text-align: center; color: red;">Failed to load services. Please try again later.</p>';
+        }
+      }
+
+      // Load services when page loads
+      window.addEventListener('load', loadAllServices);
+    </script>
+  </body>
+</html>
